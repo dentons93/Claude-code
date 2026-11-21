@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robin</title>
+<style>
+  html, body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    background: linear-gradient(#bfe6ff, #e9f7ec);
+    font-family: system-ui, sans-serif;
+  }
+  #robin {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 120px;
+    will-change: transform;
+  }
+  #robin svg { width: 100%; display: block; }
+  .wing {
+    transform-origin: 50px 45px;
+    animation: flap 0.25s ease-in-out infinite alternate;
+  }
+  @keyframes flap {
+    from { transform: rotate(-18deg); }
+    to   { transform: rotate(22deg); }
+  }
+  #bubble {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: none;
+    background: #fff;
+    border: 2px solid #333;
+    border-radius: 12px;
+    padding: 8px 12px;
+    font-size: 18px;
+    max-width: 260px;
+    pointer-events: none;
+  }
+  #hint {
+    position: fixed;
+    bottom: 10px;
+    left: 10px;
+    font-size: 14px;
+    color: #345;
+  }
+</style>
+</head>
+<body>
+
+<div id="robin">
+  <svg viewBox="0 0 120 90" aria-label="Robin, il pettirosso">
+    <!-- coda -->
+    <path d="M22 55 L3 70 L9 77 L32 63 Z" fill="#5a4632"/>
+    <!-- corpo dorso -->
+    <ellipse cx="52" cy="50" rx="30" ry="22" fill="#6b5238"/>
+    <!-- petto arancione -->
+    <ellipse cx="74" cy="54" rx="21" ry="19" fill="#e8731c"/>
+    <!-- testa -->
+    <circle cx="88" cy="30" r="17" fill="#6b5238"/>
+    <!-- gola arancione -->
+    <circle cx="94" cy="36" r="11" fill="#e8731c"/>
+    <!-- becco -->
+    <path d="M102 27 L116 31 L102 35 Z" fill="#f2b233"/>
+    <!-- occhio -->
+    <circle cx="92" cy="26" r="3.2" fill="#111"/>
+    <circle cx="93" cy="25" r="1" fill="#fff"/>
+    <!-- ala -->
+    <path class="wing" d="M38 40 Q56 28 72 46 Q56 64 28 60 Z" fill="#4a3826"/>
+    <!-- zampe -->
+    <path d="M60 70 L58 84 M70 70 L70 84" stroke="#444" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M55 84 L62 84 M66 84 L74 84" stroke="#444" stroke-width="2.5" stroke-linecap="round"/>
+  </svg>
+</div>
+
+<div id="bubble"></div>
+<div id="hint">Clicca sulla pagina per sentire Robin cinguettare</div>
+
+<script>
+(function () {
+  const TEXT = 'Allora, in che linguaggio mi fate? E cinguetta!';
+  const SPEECH_EVERY_MS = 9000;
+  const ROBIN_W = 120;
+
+  const robin = document.getElementById('robin');
+  const bubble = document.getElementById('bubble');
+
+  // ---------- Audio: il cinguettio è sintetizzato con Web Audio (nessun file esterno) ----------
+  let audioCtx = null;
+  function getAudio() {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    return audioCtx;
+  }
+
+  function chirp() {
+    const a = getAudio();
+    if (!a) return;
+    const now = a.currentTime;
+    const notes = 2 + Math.floor(Math.random() * 3); // da 2 a 4 note per cinguettio
+    for (let i = 0; i < notes; i++) {
+      const start = now + i * 0.12;
+      const f0 = 3000 + Math.random() * 1000;
+      const osc = a.createOscillator();
+      const gain = a.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f0, start);
+      osc.frequency.exponentialRampToValueAtTime(f0 * 1.6, start + 0.04);
+      osc.frequency.exponentialRampToValueAtTime(f0 * 0.9, start + 0.09);
+      gain.gain.setValueAtTime(0, start);
+      gain.gain.linearRampToValueAtTime(0.25, start + 0.01);
+      gain.gain.linearRampToValueAtTime(0, start + 0.1);
+      osc.connect(gain).connect(a.destination);
+      osc.start(start);
+      osc.stop(start + 0.12);
+    }
+  }
+
+  // ---------- Movimento: Robin va avanti e indietro, ondeggiando in verticale ----------
+  let x = 40, vx = 2.2, dir = 1, t = 0;
+
+  function frame() {
+    const maxX = window.innerWidth - ROBIN_W;
+    x += vx;
+    if (x > maxX) { x = maxX; vx = -Math.abs(vx); dir = -1; }
+    if (x < 0)    { x = 0;    vx =  Math.abs(vx); dir =  1; }
+
+    t += 1;
+    const y = window.innerHeight * 0.35 + Math.sin(t * 0.04) * 30;
+    robin.style.transform = `translate(${x}px, ${y}px) scale(${dir}, 1)`;
+
+    // il fumetto segue Robin, sopra la testa e tenuto dentro lo schermo
+    if (bubble.style.display === 'block') {
+      const bw = bubble.offsetWidth;
+      const bx = Math.max(8, Math.min(window.innerWidth - bw - 8, x - 20));
+      bubble.style.transform = `translate(${bx}px, ${y - bubble.offsetHeight - 12}px)`;
+    }
+    requestAnimationFrame(frame);
+  }
+
+  // ---------- Parlato: testo scritto lettera per lettera, con cinguettii ----------
+  let speaking = false;
+  function say() {
+    if (speaking) return;
+    speaking = true;
+    bubble.style.display = 'block';
+    bubble.textContent = '';
+    chirp();
+
+    let i = 0;
+    const typer = setInterval(() => {
+      i++;
+      bubble.textContent = TEXT.slice(0, i);
+      if (i % 12 === 0) chirp();
+      if (i >= TEXT.length) {
+        clearInterval(typer);
+        setTimeout(() => {
+          bubble.style.display = 'none';
+          speaking = false;
+        }, 2500);
+      }
+    }, 60);
+  }
+
+  // Il click sblocca l'audio (le policy dei browser non consentono suoni senza un gesto dell'utente)
+  document.addEventListener('click', () => {
+    const a = getAudio();
+    if (a && a.state === 'suspended') a.resume();
+  });
+
+  requestAnimationFrame(frame);
+  setTimeout(say, 800);
+  setInterval(say, SPEECH_EVERY_MS);
+})();
+</script>
+</body>
+</html>
