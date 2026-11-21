@@ -114,7 +114,7 @@
       osc.frequency.exponentialRampToValueAtTime(f0 * 1.6, start + 0.04);
       osc.frequency.exponentialRampToValueAtTime(f0 * 0.9, start + 0.09);
       gain.gain.setValueAtTime(0, start);
-      gain.gain.linearRampToValueAtTime(0.25, start + 0.01);
+      gain.gain.linearRampToValueAtTime(0.5, start + 0.01);
       gain.gain.linearRampToValueAtTime(0, start + 0.1);
       osc.connect(gain).connect(a.destination);
       osc.start(start);
