@@ -16,7 +16,7 @@ import (
 	"strings"
 )
 
-const appVersion = "1.0"
+const appVersion = "1.1"
 
 type config struct {
 	PIN string `json:"pin"`

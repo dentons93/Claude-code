@@ -32,9 +32,14 @@ var keyNames = map[string]bool{
 	"voldown":   true,
 	"mute":      true,
 	// PotPlayer shortcuts (sent only while PotPlayer is in front)
-	"pot_subs":  true,
-	"pot_comma": true,
-	"pot_dot":   true,
+	"pot_subs":       true,
+	"pot_comma":      true,
+	"pot_dot":        true,
+	"pot_fullscreen": true,
+	"pot_back30":     true,
+	"pot_back10":     true,
+	"pot_fwd10":      true,
+	"pot_fwd30":      true,
 }
 
 // userError is an error whose message is meant for the person holding the

@@ -13,7 +13,7 @@ import android.view.View;
 /** A rounded tile that draws a media icon (or a short text) and fires on press. */
 public class IconButton extends View {
     public static final int PLAY_PAUSE = 1, NEXT = 2, PREV = 3, STOP = 4,
-            VOL_DOWN = 5, VOL_UP = 6, MUTE = 7, TEXT = 8;
+            VOL_DOWN = 5, VOL_UP = 6, MUTE = 7, TEXT = 8, FULLSCREEN = 9;
 
     public interface OnFire {
         void onFire();
@@ -169,6 +169,20 @@ public class IconButton extends View {
             case STOP: {
                 float half = s * 0.4f;
                 c.drawRoundRect(new RectF(cx - half, cy - half, cx + half, cy + half), 3 * dp, 3 * dp, fg);
+                break;
+            }
+            case FULLSCREEN: {
+                // four corner brackets
+                float o = s * 0.55f, l = s * 0.28f;
+                stroke.setStrokeCap(Paint.Cap.SQUARE);
+                for (int sx = -1; sx <= 1; sx += 2) {
+                    for (int sy = -1; sy <= 1; sy += 2) {
+                        float x = cx + sx * o, y = cy + sy * o;
+                        c.drawLine(x, y, x - sx * l, y, stroke);
+                        c.drawLine(x, y, x, y - sy * l, stroke);
+                    }
+                }
+                stroke.setStrokeCap(Paint.Cap.ROUND);
                 break;
             }
             case VOL_DOWN:

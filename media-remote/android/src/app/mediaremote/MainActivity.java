@@ -165,12 +165,20 @@ public class MainActivity extends Activity {
 
         root.addView(section("POTPLAYER"));
         LinearLayout r4 = row();
-        r4.addView(key(IconButton.TEXT, "Alt+H", "Subtitles", POT, POT_DOWN, "pot_subs", false), weight(1, 100));
-        r4.addView(key(IconButton.TEXT, ",", "Sub sync", POT, POT_DOWN, "pot_comma", true), weight(1, 100));
-        r4.addView(key(IconButton.TEXT, ".", "Sub sync", POT, POT_DOWN, "pot_dot", true), weight(1, 100));
+        r4.addView(key(IconButton.TEXT, "\u221230", "seconds", POT, POT_DOWN, "pot_back30", false), weight(1, 88));
+        r4.addView(key(IconButton.TEXT, "\u221210", "seconds", POT, POT_DOWN, "pot_back10", false), weight(1, 88));
+        r4.addView(key(IconButton.TEXT, "+10", "seconds", POT, POT_DOWN, "pot_fwd10", false), weight(1, 88));
+        r4.addView(key(IconButton.TEXT, "+30", "seconds", POT, POT_DOWN, "pot_fwd30", false), weight(1, 88));
         root.addView(r4);
+        LinearLayout r5 = row();
+        r5.addView(key(IconButton.FULLSCREEN, null, "Full screen", POT, POT_DOWN, "pot_fullscreen", false), weight(1, 96));
+        r5.addView(key(IconButton.TEXT, "Alt+H", "Subtitles", POT, POT_DOWN, "pot_subs", false), weight(1, 96));
+        r5.addView(key(IconButton.TEXT, ",", "Sub sync", POT, POT_DOWN, "pot_comma", true), weight(1, 96));
+        r5.addView(key(IconButton.TEXT, ".", "Sub sync", POT, POT_DOWN, "pot_dot", true), weight(1, 96));
+        root.addView(r5);
         TextView potNote = new TextView(this);
-        potNote.setText("These keys go only to PotPlayer: if it is open but behind another window, it is brought to the front first.");
+        potNote.setText("These buttons work only on PotPlayer. Seeking reaches it even behind other windows; "
+                + "full screen and the subtitle keys bring it to the front first.");
         potNote.setTextColor(MUTED_TEXT);
         potNote.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         potNote.setPadding(dp(4), dp(2), dp(4), dp(12));
