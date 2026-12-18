@@ -1,9 +1,12 @@
 package main
 
 import (
+	"embed"
 	"encoding/json"
 	"errors"
+	"io/fs"
 	"log"
+	"mime"
 	"net"
 	"net/http"
 	"strconv"
@@ -21,6 +24,15 @@ const (
 	lockoutTime   = 5 * time.Minute
 	protocolVer   = 1
 )
+
+// web holds the browser remote (for iPhone and any other device), served at "/".
+//
+//go:embed web
+var webFiles embed.FS
+
+func init() {
+	_ = mime.AddExtensionType(".webmanifest", "application/manifest+json")
+}
 
 // keyNames maps the names the phone sends to the actions we perform.
 var keyNames = map[string]bool{
@@ -146,6 +158,15 @@ func (s *server) handler() http.Handler {
 			return
 		}
 		writeJSON(w, http.StatusOK, map[string]any{"ok": true})
+	})
+	sub, err := fs.Sub(webFiles, "web")
+	if err != nil {
+		panic(err)
+	}
+	files := http.FileServer(http.FS(sub))
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-cache") // pick up new versions
+		files.ServeHTTP(w, r)
 	})
 	return mux
 }

@@ -83,3 +83,30 @@ for name, px in {"mdpi": 24, "hdpi": 36, "xhdpi": 48, "xxhdpi": 72, "xxxhdpi": 9
     seek_icon(px, False).save(os.path.join(out, "ic_back10.png"))
     seek_icon(px, True).save(os.path.join(out, "ic_fwd10.png"))
 print("notification icons written")
+
+# --- Web remote icons (iPhone home screen / browsers) -----------------------
+def full_bleed(size):
+    """Square gradient with the glyph and no rounded corners: iOS rounds them."""
+    s = size
+    img = Image.new("RGB", (s, s))
+    d = ImageDraw.Draw(img)
+    top, bot = (0x1f, 0xb8, 0xa6), (0x3b, 0x3f, 0xb8)
+    for y in range(s):
+        t = y / (s - 1)
+        d.line([(0, y), (s, y)], fill=tuple(int(top[i] + (bot[i] - top[i]) * t) for i in range(3)))
+    glyph = icon(s)
+    px, gp = glyph.load(), img.load()
+    for y in range(s):
+        for x in range(s):
+            r, g, b, a = px[x, y]
+            if a > 0 and r > 200 and g > 200 and b > 200:
+                k = a / 255.0
+                o = gp[x, y]
+                gp[x, y] = tuple(int(o[i] * (1 - k) + 255 * k) for i in range(3))
+    return img
+
+web = os.path.join(ROOT, "pc-server", "web")
+os.makedirs(web, exist_ok=True)
+full_bleed(180).save(os.path.join(web, "apple-touch-icon.png"))
+icon(192).save(os.path.join(web, "icon-192.png"))
+print("web icons written")

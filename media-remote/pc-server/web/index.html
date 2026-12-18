@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Media Remote">
+<meta name="theme-color" content="#0f1419">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/icon-192.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>Media Remote</title>
+<style>
+  :root {
+    --bg: #0f1419; --tile: #1e2630; --tile-down: #34414f;
+    --accent: #1fa89a; --accent-down: #2cc9b8; --pot: #33368f; --pot-down: #4a4fd0;
+    --muted: #8a96a3; --ok: #35d07f; --bad: #e5534b;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: #fff; height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+    touch-action: manipulation;
+    padding: calc(env(safe-area-inset-top) + 16px) calc(env(safe-area-inset-right) + 16px)
+             calc(env(safe-area-inset-bottom) + 20px) calc(env(safe-area-inset-left) + 16px);
+    max-width: 560px; margin: 0 auto;
+  }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  #status { color: var(--muted); font-size: 15px; min-height: 20px; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+  #dot { width: 10px; height: 10px; border-radius: 50%; background: #6b7785; flex: none; }
+  #status.ok #dot { background: var(--ok); } #status.bad #dot { background: var(--bad); }
+  .section { color: var(--muted); font-size: 12px; letter-spacing: .12em; margin: 16px 4px 6px; }
+  .row { display: flex; gap: 8px; margin-bottom: 8px; }
+  button.k {
+    flex: 1 1 0; border: 0; border-radius: 18px; background: var(--tile); color: #fff;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    font: inherit; padding: 0; cursor: pointer; transition: transform .06s;
+  }
+  button.k.down { background: var(--tile-down); transform: scale(.97); }
+  button.k.accent { background: var(--accent); flex-grow: 1.4; } button.k.accent.down { background: var(--accent-down); }
+  button.k.pot { background: var(--pot); } button.k.pot.down { background: var(--pot-down); }
+  button.k svg { width: 38px; height: 38px; fill: #fff; }
+  button.k .big { font-size: 30px; font-weight: 700; line-height: 1; }
+  button.k .cap { font-size: 12px; color: rgba(255,255,255,.75); }
+  .h120 { height: 120px; } .h84 { height: 84px; } .h96 { height: 96px; } .h88 { height: 88px; }
+  .note { color: var(--muted); font-size: 12px; margin: 2px 4px 0; }
+  #pinbox { display: none; margin-top: 24px; }
+  #pinbox p { color: var(--muted); line-height: 1.4; }
+  #pin { font-size: 28px; letter-spacing: .4em; width: 100%; padding: 12px; border-radius: 12px;
+         border: 1px solid #34414f; background: #141b22; color: #fff; text-align: center; }
+  #pinok { margin-top: 12px; width: 100%; height: 52px; border: 0; border-radius: 12px; background: var(--accent);
+           color: #fff; font-size: 18px; font-weight: 600; }
+  #change { color: var(--accent-down); font-size: 14px; margin: 18px 4px 0; display: inline-block; }
+</style>
+</head>
+<body>
+<h1>Media Remote</h1>
+<div id="status"><span id="dot"></span><span id="statustext">Connecting...</span></div>
+
+<div id="pinbox">
+  <p>Type the 4-digit PIN shown in the Media Remote menu on the PC (tray icon next to the clock).</p>
+  <input id="pin" type="tel" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="PIN">
+  <button id="pinok">Connect</button>
+</div>
+
+<div id="remote" style="display:none">
+  <div class="section">PLAYER</div>
+  <div class="row">
+    <button class="k h120" data-k="prev" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zM9.5 12 18 6v12z"/></svg></button>
+    <button class="k h120 accent" data-k="playpause" aria-label="Play / pause"><svg viewBox="0 0 24 24"><path d="M3 6v12l8.5-6zM14 6h2.6v12H14zM18.4 6H21v12h-2.6z"/></svg></button>
+    <button class="k h120" data-k="next" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 6l8.5 6L6 18z"/></svg></button>
+  </div>
+  <div class="row">
+    <button class="k h84" data-k="stop" aria-label="Stop"><svg viewBox="0 0 24 24" style="width:30px;height:30px"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg><span class="cap">Stop</span></button>
+  </div>
+
+  <div class="section">VOLUME (PC)</div>
+  <div class="row">
+    <button class="k h96" data-k="voldown" data-repeat="1" aria-label="Volume down"><svg viewBox="0 0 24 24"><path d="M3 9h3.5L11 5v14l-4.5-4H3zM14 11h7v2h-7z"/></svg></button>
+    <button class="k h96" data-k="mute" aria-label="Mute"><svg viewBox="0 0 24 24"><path d="M3 9h3.5L11 5v14l-4.5-4H3zM14.6 8.2 17.5 11l2.9-2.8 1.4 1.4-2.9 2.9 2.9 2.9-1.4 1.4-2.9-2.9-2.9 2.9-1.4-1.4 2.9-2.9-2.9-2.9z"/></svg></button>
+    <button class="k h96" data-k="volup" data-repeat="1" aria-label="Volume up"><svg viewBox="0 0 24 24"><path d="M3 9h3.5L11 5v14l-4.5-4H3zM16.5 8h2v3h3v2h-3v3h-2v-3h-3v-2h3z"/></svg></button>
+  </div>
+
+  <div class="section">POTPLAYER</div>
+  <div class="row">
+    <button class="k h88 pot" data-k="pot_back30"><span class="big">&minus;30</span><span class="cap">seconds</span></button>
+    <button class="k h88 pot" data-k="pot_back10"><span class="big">&minus;10</span><span class="cap">seconds</span></button>
+    <button class="k h88 pot" data-k="pot_fwd10"><span class="big">+10</span><span class="cap">seconds</span></button>
+    <button class="k h88 pot" data-k="pot_fwd30"><span class="big">+30</span><span class="cap">seconds</span></button>
+  </div>
+  <div class="row">
+    <button class="k h96 pot" data-k="pot_fullscreen"><svg viewBox="0 0 24 24" style="width:30px;height:30px"><path d="M4 4h6v2H6v4H4zM14 4h6v6h-2V6h-4zM4 14h2v4h4v2H4zM18 14h2v6h-6v-2h4z"/></svg><span class="cap">Full screen</span></button>
+    <button class="k h96 pot" data-k="pot_subs"><span class="big" style="font-size:24px">Alt+H</span><span class="cap">Subtitles</span></button>
+    <button class="k h96 pot" data-k="pot_comma" data-repeat="1"><span class="big">,</span><span class="cap">Sub sync</span></button>
+    <button class="k h96 pot" data-k="pot_dot" data-repeat="1"><span class="big">.</span><span class="cap">Sub sync</span></button>
+  </div>
+  <div class="note">These buttons work only on PotPlayer. Seeking reaches it even behind other windows; full screen and the subtitle keys bring it to the front first.</div>
+  <a id="change" href="#">Change PIN</a>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var pin = localStorage.getItem("mr_pin") || "";
+  var pcName = "the PC";
+  var inFlight = 0;
+  var revertTimer = null;
+  var $ = function (id) { return document.getElementById(id); };
+
+  function setStatus(text, cls) {
+    $("statustext").textContent = text;
+    $("status").className = cls || "";
+  }
+  function showRemote() { $("pinbox").style.display = "none"; $("remote").style.display = "block"; }
+  function showPin(msg) {
+    $("remote").style.display = "none"; $("pinbox").style.display = "block";
+    if (msg) setStatus(msg, "bad");
+    $("pin").value = ""; $("pin").focus();
+  }
+
+  function call(path) {
+    return fetch(path, { method: "POST", cache: "no-store", headers: { "X-Pin": pin } })
+      .then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (b) { return { status: r.status, body: b }; });
+      });
+  }
+
+  function handle(r) {
+    clearTimeout(revertTimer);
+    if (r.status === 200) { setStatus("Connected to " + pcName, "ok"); return; }
+    if (r.status === 401) { showPin("Wrong PIN: type it again"); return; }
+    if (r.status === 429) { setStatus("Too many wrong PINs: wait 5 minutes", "bad"); return; }
+    setStatus((r.body && r.body.error) || ("PC error " + r.status), "bad");
+    revertTimer = setTimeout(function () { setStatus("Connected to " + pcName, "ok"); }, 4000);
+  }
+
+  function send(k) {
+    if (inFlight >= 3) return; // the PC is not answering: do not pile up
+    inFlight++;
+    call("/api/key?k=" + encodeURIComponent(k))
+      .then(handle)
+      .catch(function () { setStatus("Can't reach " + pcName + ": is Media Remote running on the PC?", "bad"); })
+      .then(function () { inFlight--; });
+  }
+
+  // Buttons fire on press; volume and sub-sync repeat while held.
+  Array.prototype.forEach.call(document.querySelectorAll("button.k"), function (b) {
+    var timer = null, repeat = b.getAttribute("data-repeat") === "1";
+    function stop() { b.classList.remove("down"); clearTimeout(timer); clearInterval(timer); timer = null; }
+    b.addEventListener("pointerdown", function (e) {
+      e.preventDefault();
+      b.classList.add("down");
+      send(b.getAttribute("data-k"));
+      if (repeat) timer = setTimeout(function () { timer = setInterval(function () { send(b.getAttribute("data-k")); }, 130); }, 400);
+    });
+    ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) { b.addEventListener(ev, stop); });
+    b.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  });
+
+  $("pinok").addEventListener("click", function () {
+    var v = $("pin").value.trim();
+    if (!/^\d{4}$/.test(v)) { setStatus("The PIN has 4 digits", "bad"); return; }
+    pin = v;
+    setStatus("Checking...", "");
+    call("/api/auth").then(function (r) {
+      if (r.status === 200) { localStorage.setItem("mr_pin", pin); showRemote(); setStatus("Connected to " + pcName, "ok"); }
+      else if (r.status === 429) setStatus("Too many wrong PINs: wait 5 minutes", "bad");
+      else showPin("Wrong PIN: type it again");
+    }).catch(function () { setStatus("Can't reach the PC", "bad"); });
+  });
+  $("pin").addEventListener("keydown", function (e) { if (e.key === "Enter") $("pinok").click(); });
+  $("change").addEventListener("click", function (e) { e.preventDefault(); localStorage.removeItem("mr_pin"); showPin(""); setStatus("Type the PIN", ""); });
+
+  fetch("/api/info", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (info) {
+    pcName = info.name || pcName;
+    document.title = "Media Remote - " + pcName;
+    if (!pin) { showPin(""); setStatus("Type the PIN to connect to " + pcName, ""); return; }
+    return call("/api/auth").then(function (r) {
+      if (r.status === 200) { showRemote(); setStatus("Connected to " + pcName, "ok"); }
+      else if (r.status === 429) { showRemote(); setStatus("Too many wrong PINs: wait 5 minutes", "bad"); }
+      else showPin("The PIN has changed: type it again");
+    });
+  }).catch(function () { setStatus("Can't reach the PC", "bad"); });
+})();
+</script>
+</body>
+</html>

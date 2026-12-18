@@ -3,6 +3,7 @@ package main
 import (
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 )
 
@@ -42,5 +43,25 @@ func TestAllKeysAccepted(t *testing.T) {
 		if c := post(h, "/api/key?k="+k, "1234"); c != 200 {
 			t.Errorf("key %s: got %d", k, c)
 		}
+	}
+}
+
+func TestWebRemoteServed(t *testing.T) {
+	h := newServer("pc", func() string { return "1234" }).handler()
+	for path, want := range map[string]string{
+		"/":                     "text/html",
+		"/manifest.webmanifest": "application/manifest+json",
+		"/apple-touch-icon.png": "image/png",
+	} {
+		r := httptest.NewRequest(http.MethodGet, path, nil)
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		if w.Code != 200 || !strings.HasPrefix(w.Header().Get("Content-Type"), want) {
+			t.Errorf("%s: code %d type %q", path, w.Code, w.Header().Get("Content-Type"))
+		}
+	}
+	// the API still needs the PIN
+	if c := post(h, "/api/key?k=playpause", ""); c != 401 {
+		t.Errorf("key without pin: got %d", c)
 	}
 }

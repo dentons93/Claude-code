@@ -16,7 +16,7 @@ import (
 	"strings"
 )
 
-const appVersion = "1.1"
+const appVersion = "1.2"
 
 type config struct {
 	PIN string `json:"pin"`
@@ -91,6 +91,9 @@ func connectionText(info appInfo) string {
 		fmt.Fprintf(&b, "IP address:  %s\n", strings.Join(info.ips, ",  "))
 	}
 	fmt.Fprintf(&b, "\nOn the phone: open Media Remote, tap \"Search\", pick this PC and type the PIN.\n")
+	if len(info.ips) > 0 {
+		fmt.Fprintf(&b, "On an iPhone or any other device: open http://%s:%d in the browser.\n", info.ips[0], httpPort)
+	}
 	fmt.Fprintf(&b, "Phone and PC must be on the same Wi-Fi / home network.\n")
 	if !info.discoveryOK {
 		fmt.Fprintf(&b, "\nAutomatic search is unavailable (port %d busy): type the IP address on the phone instead.\n", discoveryPort)

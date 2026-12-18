@@ -26,6 +26,24 @@ final class Connection {
         return n != null ? n : p.getString("host", "the PC");
     }
 
+    /** A short message for a failed command, or null if it worked. */
+    static String problem(Context c, RemoteClient.Result r) {
+        if (r.ok()) {
+            return null;
+        }
+        switch (r.status) {
+            case RemoteClient.UNREACHABLE:
+                return "Can't reach " + pcName(c);
+            case 401:
+                return "Wrong PIN: open the app to connect again";
+            case 429:
+                return "Too many wrong PINs: wait 5 minutes";
+            default:
+                String err = r.error();
+                return err != null ? err : "PC error " + r.status;
+        }
+    }
+
     /**
      * Blocking: call off the main thread. If the PC does not answer, looks
      * for a PC with the same name (its address may have changed) and retries.

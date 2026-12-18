@@ -33,14 +33,9 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class MainActivity extends Activity {
-    private static final int BG = 0xFF0F1419;
-    private static final int TILE = 0xFF1E2630;
-    private static final int TILE_DOWN = 0xFF34414F;
-    private static final int ACCENT = 0xFF1FA89A;
-    private static final int ACCENT_DOWN = 0xFF2CC9B8;
-    private static final int POT = 0xFF33368F;
-    private static final int POT_DOWN = 0xFF4A4FD0;
-    private static final int MUTED_TEXT = 0xFF8A96A3;
+    private static final int BG = Panel.BG;
+    private static final int ACCENT_DOWN = Panel.ACCENT_DOWN;
+    private static final int MUTED_TEXT = Panel.MUTED_TEXT;
 
     private SharedPreferences prefs;
     private volatile String host;
@@ -158,36 +153,12 @@ public class MainActivity extends Activity {
         });
         root.addView(statusRow);
 
-        root.addView(section("PLAYER"));
-        LinearLayout r1 = row();
-        r1.addView(key(IconButton.PREV, null, null, TILE, TILE_DOWN, "prev", false), weight(1, 120));
-        r1.addView(key(IconButton.PLAY_PAUSE, null, null, ACCENT, ACCENT_DOWN, "playpause", false), weight(1.4f, 120));
-        r1.addView(key(IconButton.NEXT, null, null, TILE, TILE_DOWN, "next", false), weight(1, 120));
-        root.addView(r1);
-        LinearLayout r2 = row();
-        r2.addView(key(IconButton.STOP, null, "Stop", TILE, TILE_DOWN, "stop", false), weight(1, 84));
-        root.addView(r2);
-
-        root.addView(section("VOLUME  (PC)"));
-        LinearLayout r3 = row();
-        r3.addView(key(IconButton.VOL_DOWN, null, null, TILE, TILE_DOWN, "voldown", true), weight(1, 96));
-        r3.addView(key(IconButton.MUTE, null, null, TILE, TILE_DOWN, "mute", false), weight(1, 96));
-        r3.addView(key(IconButton.VOL_UP, null, null, TILE, TILE_DOWN, "volup", true), weight(1, 96));
-        root.addView(r3);
-
-        root.addView(section("POTPLAYER"));
-        LinearLayout r4 = row();
-        r4.addView(key(IconButton.TEXT, "\u221230", "seconds", POT, POT_DOWN, "pot_back30", false), weight(1, 88));
-        r4.addView(key(IconButton.TEXT, "\u221210", "seconds", POT, POT_DOWN, "pot_back10", false), weight(1, 88));
-        r4.addView(key(IconButton.TEXT, "+10", "seconds", POT, POT_DOWN, "pot_fwd10", false), weight(1, 88));
-        r4.addView(key(IconButton.TEXT, "+30", "seconds", POT, POT_DOWN, "pot_fwd30", false), weight(1, 88));
-        root.addView(r4);
-        LinearLayout r5 = row();
-        r5.addView(key(IconButton.FULLSCREEN, null, "Full screen", POT, POT_DOWN, "pot_fullscreen", false), weight(1, 96));
-        r5.addView(key(IconButton.TEXT, "Alt+H", "Subtitles", POT, POT_DOWN, "pot_subs", false), weight(1, 96));
-        r5.addView(key(IconButton.TEXT, ",", "Sub sync", POT, POT_DOWN, "pot_comma", true), weight(1, 96));
-        r5.addView(key(IconButton.TEXT, ".", "Sub sync", POT, POT_DOWN, "pot_dot", true), weight(1, 96));
-        root.addView(r5);
+        Panel.addControls(this, root, new Panel.Sender() {
+            @Override
+            public void send(String key) {
+                sendKey(key);
+            }
+        }, 1f);
         TextView potNote = new TextView(this);
         potNote.setText("These buttons work only on PotPlayer. Seeking reaches it even behind other windows; "
                 + "full screen and the subtitle keys bring it to the front first.");
@@ -197,7 +168,7 @@ public class MainActivity extends Activity {
         root.addView(potNote);
 
         CheckBox lock = new CheckBox(this);
-        lock.setText("Controls on the lock screen and in the notifications (play/pause, previous, next, \u221210 s, +10 s)");
+        lock.setText("Controls on the lock screen and in the notifications. Tap them for the full remote, without unlocking.");
         lock.setTextColor(MUTED_TEXT);
         lock.setChecked(lockControls);
         lock.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
@@ -230,38 +201,6 @@ public class MainActivity extends Activity {
         });
         root.addView(hw);
         return scroll;
-    }
-
-    private TextView section(String s) {
-        TextView t = new TextView(this);
-        t.setText(s);
-        t.setTextColor(MUTED_TEXT);
-        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-        t.setLetterSpacing(0.12f);
-        t.setPadding(dp(4), dp(14), 0, dp(4));
-        return t;
-    }
-
-    private LinearLayout row() {
-        LinearLayout r = new LinearLayout(this);
-        r.setOrientation(LinearLayout.HORIZONTAL);
-        return r;
-    }
-
-    private LinearLayout.LayoutParams weight(float w, int heightDp) {
-        return new LinearLayout.LayoutParams(0, dp(heightDp), w);
-    }
-
-    private IconButton key(int icon, String text, String caption, int color, int down, final String name, boolean repeat) {
-        IconButton b = new IconButton(this, icon, text, caption, color, down);
-        b.setRepeat(repeat);
-        b.setOnFire(new IconButton.OnFire() {
-            @Override
-            public void onFire() {
-                sendKey(name);
-            }
-        });
-        return b;
     }
 
     // ------------------------------------------------------------------ status

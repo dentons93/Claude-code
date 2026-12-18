@@ -104,6 +104,8 @@ func onReady(info appInfo) {
 	if len(info.ips) > 0 {
 		ip := systray.AddMenuItem("IP: "+strings.Join(info.ips, ", "), "")
 		ip.Disable()
+		web := systray.AddMenuItem(fmt.Sprintf("iPhone / browser: http://%s:%d", info.ips[0], httpPort), "Open this address on the phone")
+		web.Disable()
 	}
 	systray.AddSeparator()
 	mInfo := systray.AddMenuItem("How to connect the phone...", "")

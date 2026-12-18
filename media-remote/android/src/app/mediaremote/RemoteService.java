@@ -234,7 +234,9 @@ public class RemoteService extends Service {
     // ------------------------------------------------------------ notification
 
     private PendingIntent openApp() {
-        Intent i = new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        // The full remote: it can open over the lock screen (showWhenLocked),
+        // so tapping the lock-screen player does not ask to unlock.
+        Intent i = new Intent(this, LockRemoteActivity.class);
         return PendingIntent.getActivity(this, 0, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
