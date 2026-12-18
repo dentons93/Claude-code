@@ -49,3 +49,37 @@ big = icon(256)
 big.save(os.path.join(pc, "icon.png"))
 big.save(os.path.join(pc, "icon.ico"), sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
 print("icons written")
+
+# --- Notification / lock-screen icons (white on transparent, 24 dp) --------
+from PIL import ImageFont
+FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+
+def seek_icon(px, forward):
+    k = px * 8 / 24.0  # supersampled units per dp
+    S = px * 8
+    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    w = (255, 255, 255, 255)
+    cx, cy, r, sw = 12 * k, 13 * k, 8.2 * k, 2.0 * k
+    box = [cx - r, cy - r, cx + r, cy + r]
+    # arc from the top, clockwise, leaving a gap at the upper left
+    d.arc(box, start=-90, end=205, fill=w, width=int(sw))
+    # arrowhead at the top end, pointing left (counter-clockwise)
+    top = cy - r + sw / 2
+    d.polygon([(cx - 3.6 * k, top), (cx + 0.6 * k, top - 3.4 * k), (cx + 0.6 * k, top + 3.4 * k)], fill=w)
+    f = ImageFont.truetype(FONT, int(7.6 * k))
+    d.text((cx, cy + 0.3 * k), "10", font=f, fill=w, anchor="mm")
+    if forward:
+        img = img.transpose(Image.FLIP_LEFT_RIGHT)
+        # the digits must not be mirrored: redraw them
+        d = ImageDraw.Draw(img)
+        d.ellipse([cx - r + sw, cy - r + sw, cx + r - sw, cy + r - sw], fill=(0, 0, 0, 0))
+        d.text((cx, cy + 0.3 * k), "10", font=f, fill=w, anchor="mm")
+    return img.resize((px, px), Image.LANCZOS)
+
+for name, px in {"mdpi": 24, "hdpi": 36, "xhdpi": 48, "xxhdpi": 72, "xxxhdpi": 96}.items():
+    out = os.path.join(ROOT, "android", "res", f"drawable-{name}")
+    os.makedirs(out, exist_ok=True)
+    seek_icon(px, False).save(os.path.join(out, "ic_back10.png"))
+    seek_icon(px, True).save(os.path.join(out, "ic_fwd10.png"))
+print("notification icons written")

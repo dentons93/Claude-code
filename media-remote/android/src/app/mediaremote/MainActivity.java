@@ -4,8 +4,10 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.DialogInterface;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.text.InputFilter;
@@ -46,6 +48,7 @@ public class MainActivity extends Activity {
     private volatile String pin;
     private volatile String pcName;
     private boolean hwVolume;
+    private boolean lockControls;
 
     private final ExecutorService net = Executors.newSingleThreadExecutor();
     private final AtomicInteger inFlight = new AtomicInteger();
@@ -65,6 +68,7 @@ public class MainActivity extends Activity {
         pin = prefs.getString("pin", null);
         pcName = prefs.getString("name", null);
         hwVolume = prefs.getBoolean("hwvol", true);
+        lockControls = prefs.getBoolean("lockctl", true);
         getWindow().setStatusBarColor(BG);
         getWindow().setNavigationBarColor(BG);
         setContentView(buildUi());
@@ -73,6 +77,14 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        // the lock-screen controls may have found the PC at a new address
+        host = prefs.getString("host", null);
+        port = prefs.getInt("port", RemoteClient.DEFAULT_HTTP_PORT);
+        pin = prefs.getString("pin", null);
+        pcName = prefs.getString("name", null);
+        if (host != null && pin != null && lockControls) {
+            startLockControls();
+        }
         if (host == null || pin == null) {
             setStatus(0, "Not connected: tap here to connect");
             showConnectDialog(null);
@@ -184,8 +196,26 @@ public class MainActivity extends Activity {
         potNote.setPadding(dp(4), dp(2), dp(4), dp(12));
         root.addView(potNote);
 
+        CheckBox lock = new CheckBox(this);
+        lock.setText("Controls on the lock screen and in the notifications (play/pause, previous, next, \u221210 s, +10 s)");
+        lock.setTextColor(MUTED_TEXT);
+        lock.setChecked(lockControls);
+        lock.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton b, boolean checked) {
+                lockControls = checked;
+                prefs.edit().putBoolean("lockctl", checked).apply();
+                if (!checked) {
+                    RemoteService.stop(MainActivity.this);
+                } else if (host != null && pin != null) {
+                    startLockControls();
+                }
+            }
+        });
+        root.addView(lock);
+
         CheckBox hw = new CheckBox(this);
-        hw.setText("Phone volume buttons change the PC volume while this app is open");
+        hw.setText("Phone volume buttons change the PC volume");
         hw.setTextColor(MUTED_TEXT);
         hw.setChecked(hwVolume);
         hw.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
@@ -193,6 +223,9 @@ public class MainActivity extends Activity {
             public void onCheckedChanged(CompoundButton b, boolean checked) {
                 hwVolume = checked;
                 prefs.edit().putBoolean("hwvol", checked).apply();
+                if (lockControls && host != null && pin != null) {
+                    startLockControls(); // re-reads the option
+                }
             }
         });
         root.addView(hw);
@@ -253,6 +286,23 @@ public class MainActivity extends Activity {
         }
         lastToastAt = now;
         Toast.makeText(this, s, Toast.LENGTH_SHORT).show();
+    }
+
+    /** Shows the controls on the lock screen / in the notification shade. */
+    private void startLockControls() {
+        if (Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED
+                && !prefs.getBoolean("askedNotif", false)) {
+            // Media controls are shown even without it, but ask once so the
+            // notification also appears in the shade.
+            prefs.edit().putBoolean("askedNotif", true).apply();
+            requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 1);
+        }
+        try {
+            RemoteService.refresh(this);
+        } catch (RuntimeException e) {
+            toast("Could not show the lock-screen controls: " + e.getMessage());
+        }
     }
 
     private void saveConnection(String h, int p, String pinValue, String name) {
@@ -595,6 +645,9 @@ public class MainActivity extends Activity {
                                     saveConnection(h, fp, pinValue, name != null ? name : chosenName[0]);
                                     dlg.dismiss();
                                     setStatus(1, "Connected to " + pcLabel());
+                                    if (lockControls) {
+                                        startLockControls();
+                                    }
                                 } else if (auth.status == 401) {
                                     error.setText("Wrong PIN. It is shown in the Media Remote tray menu on the PC.");
                                 } else if (auth.status == 429) {

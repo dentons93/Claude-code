@@ -14,6 +14,8 @@ On the phone, copy `MediaRemote.apk` to the phone (or download it from GitHub on
 
 While the app is open, the phone's own volume buttons change the PC volume; a checkbox at the bottom turns this off. The volume and subtitle-sync tiles repeat while you hold them.
 
+From version 1.2 the main controls are also on the lock screen and in the notification shade, so the phone does not need to be unlocked: play/pause, previous, next, and back or forward 10 seconds (the 10-second jumps act on PotPlayer). They work like the controls of a music app: Android shows them for Media Remote's "media session", which the app keeps alive with a small foreground service as long as the option "Controls on the lock screen and in the notifications" is ticked (it is on by default and appears once the phone is connected to the PC). On Android 13 and newer the app asks once for permission to show notifications; Android documents media-session notifications as exempt from that permission, so the controls should appear either way. The line under the title shows the state, for example "Can't reach PC" or "PotPlayer is not open on the PC". The phone's volume buttons are also connected to the PC volume through the media session, but whether Android sends them there while the phone is locked depends on the phone and its Android version.
+
 ## Player settings
 
 The media keys reach the player that Windows chooses to send them to. Spotify reacts to them without any setting. In foobar2000 and PotPlayer, media key support is a preference that can be switched off: in PotPlayer it is in Preferences (F5), where there are options for multimedia keyboard support and for the Windows media transport controls, and in foobar2000 the multimedia keys can also be bound as global hotkeys under Preferences, Keyboard Shortcuts. If two players are open at the same time, Windows decides which one gets the keys, usually the one that played last.
@@ -36,10 +38,10 @@ go test ./...
 
 Built on Linux or macOS without `GOOS=windows`, it runs in a terminal and only logs the keys, which is useful for testing the phone app.
 
-The APK is built without Gradle, with the Android tools from Ubuntu's archive:
+The APK is built without Gradle, with the Android tools from Ubuntu's archive, against the Android 14 framework jar that Google's Robolectric project publishes on Maven Central (`build.sh` downloads it once, about 130 MB, to `~/.mediaremote/android-34.jar`):
 
 ```
-sudo apt-get install android-sdk-platform-23 aapt dalvik-exchange zipalign apksigner
+sudo apt-get install aapt dalvik-exchange zipalign apksigner
 android/build.sh
 ```
 
@@ -47,4 +49,4 @@ The signing key is created the first time in `~/.mediaremote/release.jks` and is
 
 ## What was tested
 
-The network protocol, PIN check, lockout and discovery were tested against the PC program built for Linux. The Android app was run under Robolectric (Android 15 runtime): first-start search, wrong and right PIN, all fifteen buttons, the phone volume key, the "PotPlayer is not open" message and automatic reconnection were exercised against that same program. The Windows-specific parts (the media keys, the PotPlayer seek messages, bringing PotPlayer to the front, the tray icon and the firewall prompt) compile and pass `go vet`, but they have not been run on a real Windows PC yet.
+The network protocol, PIN check, lockout and discovery were tested against the PC program built for Linux. The Android app was run under Robolectric (Android 15 runtime): first-start search, wrong and right PIN, all fifteen buttons, the phone volume key, the "PotPlayer is not open" message and automatic reconnection were exercised against that same program. For the lock-screen controls, the test checked that the service runs in the foreground with a media notification visible on the lock screen, and that its notification buttons (used up to Android 12), its media-session callbacks (used from Android 13) and its volume handler all reach the PC; how each phone's lock screen actually draws these controls could not be seen in the simulator. The Windows-specific parts (the media keys, the PotPlayer seek messages, bringing PotPlayer to the front, the tray icon and the firewall prompt) compile and pass `go vet`, but they have not been run on a real Windows PC yet.
