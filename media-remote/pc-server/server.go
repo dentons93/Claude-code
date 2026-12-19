@@ -225,5 +225,31 @@ func localIPv4s() []string {
 			out = append(out, ip4.String())
 		}
 	}
+	// Windows often has virtual adapters (WSL, Hyper-V, VirtualBox, VPN)
+	// that phones cannot reach: put the address of the adapter that holds
+	// the default route, i.e. the real home network, first.
+	if p := primaryIPv4(); p != "" {
+		sorted := []string{p}
+		for _, ip := range out {
+			if ip != p {
+				sorted = append(sorted, ip)
+			}
+		}
+		return sorted
+	}
 	return out
+}
+
+// primaryIPv4 returns the local address Windows would use to reach the
+// internet. Connecting a UDP socket only chooses the route: nothing is sent.
+func primaryIPv4() string {
+	c, err := net.Dial("udp4", "192.0.2.1:9") // TEST-NET-1, never contacted
+	if err != nil {
+		return ""
+	}
+	defer c.Close()
+	if a, ok := c.LocalAddr().(*net.UDPAddr); ok && a.IP.To4() != nil && !a.IP.IsLoopback() {
+		return a.IP.To4().String()
+	}
+	return ""
 }
