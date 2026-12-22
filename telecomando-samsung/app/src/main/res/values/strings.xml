@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Telecomando TV</string>
+
+    <string name="status_connecting">Connessione in corso…</string>
+    <string name="status_waiting">Scegli «Consenti» sullo schermo della TV</string>
+    <string name="status_connected">Connesso</string>
+    <string name="status_standby">TV in standby</string>
+    <string name="status_off">TV spenta o non raggiungibile</string>
+    <string name="status_waking">Accensione in corso…</string>
+    <string name="status_denied">La TV ha rifiutato il telecomando</string>
+    <string name="status_not_answered">Nessuna risposta alla richiesta sulla TV</string>
+    <string name="status_unsupported">Questa TV usa un protocollo non supportato</string>
+    <string name="hint_denied">Riprova. Se la richiesta non compare, sulla TV apri Gestione connessione dispositivo, nelle impostazioni dei dispositivi esterni, ed elimina o consenti «Telecomando».</string>
+    <string name="retry">Riprova</string>
+
+    <string name="msg_app_failed">La TV non ha avviato l’app: forse non è installata.</string>
+    <string name="msg_no_wifi">Il telefono non è collegato al Wi-Fi. Collegalo alla stessa rete della TV.</string>
+    <string name="msg_old_tv">Ho trovato una TV Samsung precedente al 2016, che usa un protocollo non ancora supportato.</string>
+    <string name="msg_no_tv_at_address">A questo indirizzo non risponde nessuna TV Samsung.</string>
+    <string name="msg_wake_failed">La TV non si è accesa. Controlla che nelle impostazioni di rete sia attiva «Accendi con dispositivo mobile».</string>
+
+    <string name="choose_title">Scegli la TV</string>
+    <string name="choose_scanning">Cerco le TV Samsung nella rete…</string>
+    <string name="choose_none">Nessuna TV trovata. Accendi la TV e controlla che sia sulla stessa rete del telefono, poi cerca di nuovo.</string>
+    <string name="choose_again">Cerca di nuovo</string>
+    <string name="choose_manual">Oppure scrivi l’indirizzo IP che trovi sulla TV, nello stato della rete.</string>
+    <string name="choose_ip">Indirizzo IP</string>
+    <string name="choose_connect">Collega</string>
+    <string name="change_tv">Cambia TV</string>
+    <string name="back_to_remote">Torna al telecomando</string>
+
+    <string name="tab_remote">Telecomando</string>
+    <string name="tab_keypad">Tastierino</string>
+
+    <string name="key_power">Accendi o spegni</string>
+    <string name="key_source">Sorgente</string>
+    <string name="key_up">Su</string>
+    <string name="key_down">Giù</string>
+    <string name="key_left">Sinistra</string>
+    <string name="key_right">Destra</string>
+    <string name="key_ok">OK</string>
+    <string name="key_back">Indietro</string>
+    <string name="key_home">Home</string>
+    <string name="key_menu">Menu</string>
+    <string name="key_vol">VOL</string>
+    <string name="key_vol_up">Alza il volume</string>
+    <string name="key_vol_down">Abbassa il volume</string>
+    <string name="key_mute">Muto</string>
+    <string name="key_ch">CAN</string>
+    <string name="key_ch_up">Canale successivo</string>
+    <string name="key_ch_down">Canale precedente</string>
+    <string name="key_guide">Guida</string>
+    <string name="key_list">Lista</string>
+    <string name="key_info">Info</string>
+    <string name="key_red">Rosso</string>
+    <string name="key_green">Verde</string>
+    <string name="key_yellow">Giallo</string>
+    <string name="key_blue">Blu</string>
+    <string name="key_rewind">Riavvolgi</string>
+    <string name="key_play">Riproduci</string>
+    <string name="key_pause">Pausa</string>
+    <string name="key_stop">Stop</string>
+    <string name="key_forward">Avanti veloce</string>
+</resources>
